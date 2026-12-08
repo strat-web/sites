@@ -78,17 +78,37 @@ test('logo do JSON-LD: o logotipo da marca, no domínio dela e no public/ do app
   }
 });
 
-test('marca: toda marca tem nome, url com barra e imagem absoluta, e é filha do Grupo Strat', () => {
+test('marca: toda marca tem nome, url com barra e imagem absoluta, e é filha do Grupo Strat (menos a com semGrupo)', () => {
   for (const chave of Object.keys(marcas)) {
     const s = schemaMarca(chave);
     assert.ok(s.name);
     assert.match(s.url, /^https:\/\/[^/]+\/$/);
     assert.match(s.image, /^https:\/\//);
-    assert.deepEqual(s.parentOrganization, { '@type': 'Organization', name: 'Grupo Strat' });
+    if (marcas[chave].semGrupo) assert.equal(s.parentOrganization, undefined, chave);
+    else assert.deepEqual(s.parentOrganization, { '@type': 'Organization', name: 'Grupo Strat' });
   }
   assert.equal(schemaMarca('stratai')['@type'], 'ProfessionalService');
   assert.equal(schemaMarca('agencia').address.addressLocality, 'Joinville');
   assert.throws(() => schemaMarca('strat'), /marca desconhecida/);
+});
+
+test('marca Metricaas (APP-27): sem o Grupo Strat, com descrição, contato, CNPJ e o endereço da Rua Aubé', () => {
+  const s = schemaMarca('metricaas');
+  assert.equal(s['@type'], 'ProfessionalService');
+  assert.equal(s.parentOrganization, undefined);
+  assert.match(s.description, /atribuição de leads de WhatsApp/);
+  assert.equal(s.taxID, '54.740.945/0001-79');
+  assert.equal(s.address.streetAddress, 'Rua Aubé, 777, Boa Vista');
+  assert.equal(s.contactPoint['@type'], 'ContactPoint');
+  assert.equal(s.contactPoint.url, 'https://wa.me/554791658478');
+  assert.deepEqual(s.areaServed, { '@type': 'Country', name: 'Brasil' });
+  assert.deepEqual(s.openingHoursSpecification[0].dayOfWeek, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
+  assert.equal(s.openingHoursSpecification[0].opens, '08:00');
+  assert.equal(s.openingHoursSpecification[0].closes, '18:00');
+  assert.doesNotMatch(JSON.stringify(s), /GABRIEL|Bocardo|legalName/i);
+  // as outras marcas seguem sem os campos novos
+  assert.equal(schemaMarca('stratai').taxID, undefined);
+  assert.equal(schemaMarca('stratai').contactPoint, undefined);
 });
 
 test('breadcrumb: posições em ordem e URLs absolutas com barra, inclusive slug com ponto', () => {

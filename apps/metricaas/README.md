@@ -28,6 +28,21 @@ desenho saiu de `dev_ops/LPNova-MetricaaS` e passou pelo motor de SEO + GEO do R
 | Imagens | `public/midia/logo-wide.png` (logo do topo e do rodapé) é o único arquivo novo; `og.png` é o mesmo. As imagens antigas ficam para os 301 de `/images/*`. |
 | Marca | O rodapé deixou de citar a Strat (marca aposentada para fora desde 30/11/2026); o JSON-LD da marca vem do kit, sem mudança. A frase "desde setembro de 2026" sobre o comercial saiu por não ter fonte escrita (regra 4). |
 
+### SEO e GEO da versão local (APP-27, 08/12/2026)
+O #82 levou só o título, a descrição e o JSON-LD do produto e do FAQ: o llms.txt, o robots e o JSON-LD da marca
+continuaram os genéricos do kit. Este PR traz o resto da versão que o Jhonathan fechou em `dev_ops/LPNova-MetricaaS`
+(90/100 no Rankeia na Web), com o endereço da Rua Aubé, 777 e sem o nome do titular no rodapé e no SEO.
+
+| O quê | Onde mora |
+|---|---|
+| Resumo, painel, horário, "O que o Metricaas faz" e perguntas do llms.txt; tipo ProfessionalService, descrição, contato, CNPJ, endereço, horário (seg. a sex., 8h às 18h) e `semGrupo` do JSON-LD da marca | `packages/kit/src/marcas.js`, entrada `metricaas` |
+| WebSite e WebPage (ligados a `#organizacao` e `#produto`) e o `previaAmpla` do robots | `src/pages/index.astro` |
+| twitter:title, twitter:description e twitter:image | `src/html/home.head.html` |
+| Rodapé com CNPJ, Rua Aubé, 777 (link do Google Maps) e o horário | `src/html/home.corpo.html` |
+
+A razão social com o nome do titular continua na Política de Privacidade e nos Termos de Uso: é a identificação do
+controlador dos dados (LGPD) e a que está cadastrada no app da Meta; mudar ali é outra decisão.
+
 ## Como as páginas migradas são montadas
 - O HTML de cada página está em `src/html/<página>.head.html` (favicon, cor do tema, fonte, `<style>` ou o CSS das
   páginas legais) e `src/html/<página>.corpo.html` (o `<body>` inteiro). Para mudar texto, é editar ali.

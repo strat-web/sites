@@ -18,9 +18,38 @@ const perguntas = [...corpo.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>
 );
 if (perguntas.length < 5) throw new Error(`[metricaas] FAQ da home com ${perguntas.length} perguntas: o FAQPage sairia incompleto`);
 
+const titulo = 'Metricaas: atribuição de leads de WhatsApp + CRM';
+const descricao =
+  'Saiba qual anúncio do Meta ou do Google Ads virou venda no seu WhatsApp. O Metricaas faz a atribuição de leads, organiza o CRM e devolve a conversão.';
+
+// Site e página (APP-27, 08/12/2026): os mesmos blocos da versão de SEO e GEO fechada pelo Jhonathan, ligados ao
+// Organization da marca (#organizacao, do kit) e ao produto (#produto).
+const site = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${m.url}#site`,
+  url: m.url,
+  name: 'Metricaas',
+  inLanguage: 'pt-BR',
+  publisher: { '@id': `${m.url}#organizacao` },
+};
+const paginaWeb = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${m.url}#pagina`,
+  url: m.url,
+  name: titulo,
+  description: descricao,
+  inLanguage: 'pt-BR',
+  isPartOf: { '@id': `${m.url}#site` },
+  about: { '@id': `${m.url}#produto` },
+  primaryImageOfPage: { '@type': 'ImageObject', url: m.imagem, width: 1200, height: 630 },
+};
+
 const produto = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
+  '@id': `${m.url}#produto`,
   name: 'Metricaas',
   url: m.url,
   image: m.imagem,
@@ -40,20 +69,22 @@ const produto = {
     'Multi-cliente para agências',
   ],
   publisher: { '@id': `${m.url}#organizacao` },
+  provider: { '@id': `${m.url}#organizacao` },
 };
 ---
 <Layout
   marca="metricaas"
   perfil="lead"
-  titulo="Metricaas: atribuição de leads de WhatsApp + CRM"
-  descricao="Saiba qual anúncio do Meta ou do Google Ads virou venda no seu WhatsApp. O Metricaas faz a atribuição de leads, organiza o CRM e devolve a conversão."
+  titulo={titulo}
+  descricao={descricao}
   tituloSocial="Metricaas: saiba qual anúncio virou venda no seu WhatsApp"
   descricaoSocial="Atribuição de leads de WhatsApp, CRM e a venda de volta para o Meta e o Google Ads, num lugar só."
   imagem="/og.png"
+  previaAmpla
 >
   <Fragment slot="head">
     <Fragment set:html={head} />
-    <JsonLd dados={[produto, schemaFaq(perguntas)]} />
+    <JsonLd dados={[site, paginaWeb, produto, schemaFaq(perguntas)]} />
   </Fragment>
   <Fragment set:html={corpo} />
 </Layout>

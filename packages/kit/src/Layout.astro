@@ -19,6 +19,7 @@ interface Props {
   descricaoSocial?: string;
   viewport?: string; // padrão: width=device-width, initial-scale=1 (ex.: o Raio-X usa viewport-fit=cover)
   atualizado?: string | Date;
+  previaAmpla?: boolean; // robots com max-image-preview:large e max-snippet:-1 (Seo.astro)
 }
 
 const { viewport = 'width=device-width, initial-scale=1', ...props } = Astro.props;
