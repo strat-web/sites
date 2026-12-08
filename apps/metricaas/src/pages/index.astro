@@ -1,20 +1,59 @@
 ---
-// Home do Metricaas, migrada do strat-lps (lps/metricaas/index.html) sem mudar texto, layout nem tracking (WEB-36).
-// O HTML da página mora em src/html/ (head e corpo); o kit põe título, descrição, canonical, Open Graph, JSON-LD
-// e o <Tracking> (Rastro metricaas e Umami, da linha "metricaas" do catálogo). O que mudou em relação ao strat-lps
-// está no README do app.
+// Home do Metricaas: a LP nova (APP-27, 07/12/2026), que substitui a migrada do strat-lps no WEB-36. Mesmo domínio,
+// mesma URL, mesmo tracking (Rastro metricaas e Umami, da linha "metricaas" do catálogo) e os mesmos data-strat-cta.
+// O HTML da página mora em src/html/ (head e corpo); o kit põe título, descrição, canonical, robots, Open Graph, o
+// JSON-LD da marca e o <Tracking>. Aqui entram o JSON-LD do produto (SoftwareApplication) e o FAQPage, montado das
+// perguntas visíveis do corpo: o texto do JSON-LD é sempre o mesmo da página (docs/seo-geo.md).
 import Layout from '@strat/kit/Layout.astro';
+import JsonLd from '@strat/kit/JsonLd.astro';
+import { marca, schemaFaq } from '@strat/kit';
 import head from '../html/home.head.html?raw';
 import corpo from '../html/home.corpo.html?raw';
+
+const m = marca('metricaas');
+const texto = (html: string) =>
+  html.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const perguntas = [...corpo.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map(
+  ([, pergunta, resposta]) => ({ pergunta: texto(pergunta), resposta: texto(resposta) }),
+);
+if (perguntas.length < 5) throw new Error(`[metricaas] FAQ da home com ${perguntas.length} perguntas: o FAQPage sairia incompleto`);
+
+const produto = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Metricaas',
+  url: m.url,
+  image: m.imagem,
+  applicationCategory: 'BusinessApplication',
+  applicationSubCategory: 'Atribuição de leads de WhatsApp e CRM',
+  operatingSystem: 'Web',
+  inLanguage: 'pt-BR',
+  description:
+    'Liga cada conversa do WhatsApp ao anúncio, ao conjunto e ao criativo que a trouxe, organiza os leads num CRM com funil e devolve a venda para o Meta (API de Conversões) e para o Google Ads (conversão offline).',
+  featureList: [
+    'Atribuição de leads de WhatsApp por campanha, conjunto e criativo',
+    'CRM com funil',
+    'Conversão de volta para o Meta pela API de Conversões (CAPI)',
+    'Conversão offline no Google Ads',
+    'WhatsApp Cloud API oficial',
+    'Rastreio de site, LP e link na bio',
+    'Multi-cliente para agências',
+  ],
+  publisher: { '@id': `${m.url}#organizacao` },
+};
 ---
 <Layout
   marca="metricaas"
   perfil="lead"
-  titulo="Metricaas — de onde vem cada cliente do seu WhatsApp"
-  descricao="Metricaas — plataforma de atribuição de leads de WhatsApp + CRM. Descubra qual anúncio (Meta ou Google) gerou cada conversa, devolva a conversão real pro Meta Ads e pro Google Ads e organize seus leads num só lugar."
-  descricaoSocial="Pare de perder a origem dos leads que caem no seu WhatsApp. Atribuição real anúncio→conversa, CRM próprio e conversão devolvida pro Meta Ads e Google Ads."
+  titulo="Metricaas: atribuição de leads de WhatsApp + CRM"
+  descricao="Saiba qual anúncio do Meta ou do Google Ads virou venda no seu WhatsApp. O Metricaas faz a atribuição de leads, organiza o CRM e devolve a conversão."
+  tituloSocial="Metricaas: saiba qual anúncio virou venda no seu WhatsApp"
+  descricaoSocial="Atribuição de leads de WhatsApp, CRM e a venda de volta para o Meta e o Google Ads, num lugar só."
   imagem="/og.png"
 >
-  <Fragment slot="head" set:html={head} />
+  <Fragment slot="head">
+    <Fragment set:html={head} />
+    <JsonLd dados={[produto, schemaFaq(perguntas)]} />
+  </Fragment>
   <Fragment set:html={corpo} />
 </Layout>

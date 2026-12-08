@@ -3,6 +3,7 @@
 Uma linha por PR, a mais nova em cima, com o item do Plane.
 
 ## Não lançado
+- feat(metricaas): home nova (APP-27): atribuição anúncio → conversa → venda → Meta/Google com o ciclo e o painel animados (com "reduzir movimento"), título e descrição com a busca principal, JSON-LD do produto (SoftwareApplication) e FAQPage montado das 8 perguntas visíveis, os 6 links do WhatsApp escritos no HTML, alt em toda imagem, telefone e endereço no rodapé; mesma URL, mesmo tracking (Rastro metricaas e Umami pelo <Tracking>) e os mesmos data-strat-cta; política e termos sem mudança (APP-27)
 - docs(catalogo): stratai-parcerias no ar desde 17/11 e conferida em 19/11, com a observação só sobre a página; home, /raio-x/ e política da StratAI com a hospedagem de hoje (Pages stratai desde a virada de 17/11) no catálogo e em docs/dominios.md (WEB-74)
 - feat(agenciastrat): /bio/ migrada de bio.stratai.com.br/agencia/ (strat-lps, com a correção do WEB-82) sem mudar texto, layout nem tracking: tag do MetricaaS strat-marketing com o PX-001 atrás do banner pelo <Tracking>, banner próprio trocado pelo do kit (mesmo texto e mesma chave), fontes do app no lugar do Google Fonts, links do WhatsApp e das redes escritos no HTML, noindex; Umami passa a ser o da Agência; test/bio.test.js (WEB-25)
 - docs(dominios): virada da LP claude em 23/11 no catálogo, em dominios.md e em pages.md: claude e www.claude no projeto academy-claude do Pages, com a ressalva do LCP e do CLS no Android (WEB-48)

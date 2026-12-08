@@ -81,10 +81,11 @@ test('_redirects: 301 da política e dos termos sem barra, das imagens e do CSS'
 const pagina = (c) => readFileSync(join(DIST, c, 'index.html'), 'utf8');
 const semDist = !existsSync(join(DIST, 'index.html')) && 'sem dist/: rode pnpm build antes';
 
-test('dist: título e cartão de compartilhamento continuam os da página no ar', { skip: semDist }, () => {
+test('dist: título e cartão de compartilhamento da home nova (APP-27) e os das páginas legais', { skip: semDist }, () => {
   const home = pagina('');
-  assert.match(home, /<title>Metricaas — de onde vem cada cliente do seu WhatsApp<\/title>/);
-  assert.match(home, /<meta property="og:description" content="Pare de perder a origem dos leads que caem no seu WhatsApp\./);
+  assert.match(home, /<title>Metricaas: atribuição de leads de WhatsApp \+ CRM<\/title>/);
+  assert.match(home, /<meta property="og:title" content="Metricaas: saiba qual anúncio virou venda no seu WhatsApp">/);
+  assert.match(home, /<meta name="robots" content="index, follow">/);
   assert.match(home, /<meta property="og:image" content="https:\/\/metricaas\.com\.br\/og\.png">/);
   assert.match(home, /<link rel="canonical" href="https:\/\/metricaas\.com\.br\/">/);
   const pol = pagina('politica-de-privacidade');
@@ -103,4 +104,20 @@ test('dist: os scripts de tracking são os mesmos da produção', { skip: semDis
     '<script defer src="/u/script.js" data-website-id="0cb0209b-6da9-4492-82a7-615b112f1f31">',
   ];
   for (const c of ['', 'politica-de-privacidade', 'termos-de-uso']) assert.deepEqual(scripts(pagina(c)), esperado, c || 'home');
+});
+
+// Home nova (APP-27): o FAQPage sai das perguntas visíveis e o produto entra como SoftwareApplication.
+test('dist: FAQPage igual às perguntas visíveis e JSON-LD do produto', { skip: semDist }, () => {
+  const home = pagina('');
+  const blocos = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((b) => JSON.parse(b[1]));
+  const tipos = blocos.map((b) => b['@type']);
+  for (const t of ['Organization', 'SoftwareApplication', 'FAQPage']) assert.ok(tipos.includes(t), t);
+  const limpa = (h) => h.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const visiveis = [...ler('home.corpo.html').matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)]
+    .map(([, q, a]) => [limpa(q), limpa(a)]);
+  const faq = blocos.find((b) => b['@type'] === 'FAQPage').mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
+  assert.ok(visiveis.length >= 5);
+  assert.deepEqual(faq, visiveis);
+  assert.equal((home.match(/<h1[\s>]/g) || []).length, 1);
+  for (const img of home.match(/<img\b[^>]*>/g) || []) assert.match(img, /\balt="[^"]+"/, img);
 });

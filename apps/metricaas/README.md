@@ -14,6 +14,20 @@ documentação (`docs.metricaas.com.br`) no Mintlify: nada disso mora aqui.
 Sem `m.js` do MetricaaS e sem formulário: o site do produto não mede os próprios leads pelo MetricaaS (o contato é o
 WhatsApp). Ligar isso é outro item.
 
+## Home nova (APP-27, 07/12/2026)
+A home migrada no WEB-36 foi trocada pela LP nova (item APP-27 do app interno, prévia aprovada pelo Jhonathan; o
+desenho saiu de `dev_ops/LPNova-MetricaaS` e passou pelo motor de SEO + GEO do Rankeia na Web). Política e termos não mudaram.
+
+| O quê | Como ficou |
+|---|---|
+| Texto e layout | Hero "Saiba qual anúncio virou venda no seu WhatsApp.", trilha do lead, ciclo anúncio → conversa → venda → Meta/Google, painel de atribuição (dados marcados como ilustrativos), recursos, agências, Google Ads, depoimentos em vídeo (os mesmos 4 do YouTube da home anterior), 8 perguntas e CTA. Animações respeitam "reduzir movimento". |
+| SEO | Título "Metricaas: atribuição de leads de WhatsApp + CRM" (48 caracteres) e descrição de 149; o kit põe canonical, robots, Open Graph e o JSON-LD da marca. |
+| GEO | `index.astro` acrescenta o JSON-LD `SoftwareApplication` e o `FAQPage` montado das perguntas visíveis do corpo (o texto é sempre o mesmo; o teste compara). O llms.txt do kit pega o título e a descrição novos sozinho. |
+| WhatsApp | Os 6 links `wa.me/554791658478?text=` escritos no HTML (o script só refaz a mensagem); antes do JavaScript o Google e as IAs já veem o contato. |
+| Tracking | Sem mudança: Rastro `metricaas` e Umami pelo `<Tracking>` e os mesmos `data-strat-cta` (header, hero, final, footer, final-mobile). Nenhum script de terceiro novo. |
+| Imagens | `public/midia/logo-wide.png` (logo do topo e do rodapé) é o único arquivo novo; `og.png` é o mesmo. As imagens antigas ficam para os 301 de `/images/*`. |
+| Marca | O rodapé deixou de citar a Strat (marca aposentada para fora desde 30/11/2026); o JSON-LD da marca vem do kit, sem mudança. A frase "desde setembro de 2026" sobre o comercial saiu por não ter fonte escrita (regra 4). |
+
 ## Como as páginas migradas são montadas
 - O HTML de cada página está em `src/html/<página>.head.html` (favicon, cor do tema, fonte, `<style>` ou o CSS das
   páginas legais) e `src/html/<página>.corpo.html` (o `<body>` inteiro). Para mudar texto, é editar ali.
