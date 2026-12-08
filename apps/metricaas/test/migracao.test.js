@@ -85,7 +85,9 @@ test('dist: título e cartão de compartilhamento da home nova (APP-27) e os das
   const home = pagina('');
   assert.match(home, /<title>Metricaas: atribuição de leads de WhatsApp \+ CRM<\/title>/);
   assert.match(home, /<meta property="og:title" content="Metricaas: saiba qual anúncio virou venda no seu WhatsApp">/);
-  assert.match(home, /<meta name="robots" content="index, follow">/);
+  assert.match(home, /<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">/);
+  assert.match(home, /<meta name="twitter:title" content="Metricaas: saiba qual anúncio virou venda no seu WhatsApp"/);
+  assert.match(home, /<meta name="twitter:image" content="https:\/\/metricaas\.com\.br\/og\.png"/);
   assert.match(home, /<meta property="og:image" content="https:\/\/metricaas\.com\.br\/og\.png">/);
   assert.match(home, /<link rel="canonical" href="https:\/\/metricaas\.com\.br\/">/);
   const pol = pagina('politica-de-privacidade');
@@ -111,7 +113,18 @@ test('dist: FAQPage igual às perguntas visíveis e JSON-LD do produto', { skip:
   const home = pagina('');
   const blocos = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((b) => JSON.parse(b[1]));
   const tipos = blocos.map((b) => b['@type']);
-  for (const t of ['Organization', 'SoftwareApplication', 'FAQPage']) assert.ok(tipos.includes(t), t);
+  for (const t of ['ProfessionalService', 'WebSite', 'WebPage', 'SoftwareApplication', 'FAQPage']) assert.ok(tipos.includes(t), t);
+  // Versão de SEO e GEO do Jhonathan (APP-27, 08/12/2026): a marca sem o Grupo Strat, com contato, CNPJ e o endereço
+  // da Rua Aubé, 777, e nenhum nome de pessoa na home.
+  const org = blocos.find((b) => b['@type'] === 'ProfessionalService');
+  assert.equal(org.parentOrganization, undefined);
+  assert.equal(org.address.streetAddress, 'Rua Aubé, 777, Boa Vista');
+  assert.equal(org.taxID, '54.740.945/0001-79');
+  assert.equal(org.openingHoursSpecification[0].opens, '08:00');
+  assert.match(home, /atendimento seg\. a sex\., 8h às 18h/);
+  assert.equal(org.contactPoint.url, 'https://wa.me/554791658478');
+  assert.doesNotMatch(home, /GABRIEL|Bocardo|Grupo Strat|Expedicion/i);
+  assert.match(home, /href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=Rua%20Aub/);
   const limpa = (h) => h.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   const visiveis = [...ler('home.corpo.html').matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)]
     .map(([, q, a]) => [limpa(q), limpa(a)]);
@@ -120,4 +133,17 @@ test('dist: FAQPage igual às perguntas visíveis e JSON-LD do produto', { skip:
   assert.deepEqual(faq, visiveis);
   assert.equal((home.match(/<h1[\s>]/g) || []).length, 1);
   for (const img of home.match(/<img\b[^>]*>/g) || []) assert.match(img, /\balt="[^"]+"/, img);
+});
+
+// llms.txt da versão de SEO e GEO do Jhonathan (APP-27, 08/12/2026): o kit monta com o resumo, o painel, o que o
+// Metricaas faz e as perguntas do cadastro da marca, sem "Outras marcas do Grupo Strat".
+test('dist: llms.txt com o resumo, as seções e o endereço do Metricaas, sem o Grupo Strat', { skip: semDist }, () => {
+  const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8');
+  assert.match(llms, /^# Metricaas\n\n> Plataforma de atribuição de leads de WhatsApp \+ CRM/);
+  assert.match(llms, /\nPainel: https:\/\/app\.metricaas\.com\.br\/\n/);
+  assert.match(llms, /\nEndereço: Rua Aubé, 777, Boa Vista, Joinville\/SC, 89205-000\nHorário: seg\. a sex\., 8h às 18h\n/);
+  assert.match(llms, /\n## O que o Metricaas faz\n\n- Atribuição de leads de WhatsApp/);
+  assert.match(llms, /\n## Perguntas frequentes\n\n- O Metricaas já está disponível\?/);
+  assert.ok(llms.indexOf('## Perguntas frequentes') < llms.indexOf('## Páginas'));
+  assert.doesNotMatch(llms, /Grupo Strat|StratAI|Strat Academy|GABRIEL/i);
 });
