@@ -141,6 +141,25 @@ test('llms.txt traz a marca, as páginas e as outras marcas do grupo que estão 
   assert.match(txt, /## Outras marcas do Grupo Strat\n\n- \[Agência Strat\]\(https:\/\/agenciastrat.com.br\/\)\n$/);
 });
 
+test('llms.txt da marca com semGrupo, llmsLinhas e llmsSecoes: linhas depois do site, seções antes das páginas e sem outras marcas', () => {
+  const comSecoes = {
+    ...catalogo,
+    marcas: {
+      ...catalogo.marcas,
+      stratai: { ...catalogo.marcas.stratai, semGrupo: true, llmsLinhas: ['Painel: https://app.exemplo/'], llmsSecoes: '## O que faz\n\n- Uma coisa.' },
+    },
+  };
+  const txt = montarLlms({
+    marca: 'stratai',
+    site: 'https://stratai.com.br/',
+    indexaveis: [{ url: 'https://stratai.com.br/', titulo: 'StratAI', descricao: 'Agentes.' }],
+    catalogo: comSecoes,
+  });
+  assert.match(txt, /\nSite: https:\/\/stratai.com.br\/\nPainel: https:\/\/app.exemplo\/\nContato:/);
+  assert.match(txt, /Idioma: português \(Brasil\)\n\n## O que faz\n\n- Uma coisa\.\n\n## Páginas\n\n- \[StratAI\]/);
+  assert.doesNotMatch(txt, /Outras marcas|Grupo Strat/);
+});
+
 test('llms.txt não lista domínio que ainda não está no ar (no_ar: false ou sem o campo) (WEB-77)', () => {
   const foraDoAr = {
     ...catalogo,
