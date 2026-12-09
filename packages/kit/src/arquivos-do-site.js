@@ -190,12 +190,15 @@ export function montarLlms({ marca, site, indexaveis, catalogo }) {
   const m = catalogo.marcas[marca];
   if (!m) throw new Error(`packages/kit/src/marcas.js não tem a marca "${marca}".`);
   if (!m.resumo) throw new Error(`packages/kit/src/marcas.js: a marca "${marca}" está sem resumo (vai no llms.txt).`);
-  const linhas = [`# ${m.nome}`, '', `> ${m.resumo}`, '', `Site: ${site}`];
+  const linhas = [`# ${m.nome}`, '', `> ${m.resumo}`, '', `Site: ${site}`, ...(m.llmsLinhas || [])];
   const contato = [m.telefone && `WhatsApp ${m.telefone}`, m.email].filter(Boolean);
   if (contato.length) linhas.push(`Contato: ${contato.join(' · ')}`);
   if (m.endereco) linhas.push(`Endereço: ${enderecoEmTexto(m.endereco)}`);
+  if (m.horarioTexto) linhas.push(`Horário: ${m.horarioTexto}`);
   if (m.sameAs?.length) linhas.push(`Redes: ${m.sameAs.join(' · ')}`);
-  linhas.push('Idioma: português (Brasil)', '', '## Páginas', '');
+  linhas.push('Idioma: português (Brasil)', '');
+  if (m.llmsSecoes) linhas.push(m.llmsSecoes.trim(), '');
+  linhas.push('## Páginas', '');
   if (indexaveis.length) {
     for (const p of indexaveis) {
       const titulo = p.titulo || p.url;
@@ -209,7 +212,7 @@ export function montarLlms({ marca, site, indexaveis, catalogo }) {
   const outras = catalogo.urls.filter(
     (u) => u.tipo === 'site' && u.indexar === true && u.no_ar === true && u.marca !== marca && new URL(u.url).pathname === '/',
   );
-  if (outras.length) {
+  if (outras.length && !m.semGrupo) {
     linhas.push('', '## Outras marcas do Grupo Strat', '');
     for (const u of outras) {
       const nome = catalogo.marcas[u.marca]?.nome || u.marca;

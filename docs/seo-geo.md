@@ -28,6 +28,11 @@ Bing indexam, de páginas com fatos claros e de quem cita a empresa. O kit cuida
 - `llms.txt` com o resumo da marca, o contato e as páginas principais, e só as outras marcas que já estão no ar.
 - **Os três o kit gera sozinho no build** (WEB-18), a partir do catálogo e de `packages/kit/src/marcas.js`. Como
   funciona e as regras: `padroes.md`, "sitemap.xml, robots.txt e llms.txt".
+- Opções por marca em `marcas.js` (APP-27, 08/12/2026; só o Metricaas usa hoje): `llmsLinhas` (linhas depois de
+  "Site:"), `llmsSecoes` (Markdown antes de "## Páginas"), `semGrupo` (sem parentOrganization e sem "Outras marcas"),
+  `descricao`, `cnpj`, `contato`, `areaServed` e `horario` (vão para o Organization), `horarioTexto` (linha "Horário:"
+  do llms.txt). No `<Layout>`, `previaAmpla` põe
+  `max-image-preview:large, max-snippet:-1` no robots de página indexável.
 - Página 404 de verdade: caminho que não existe responde 404 com a página da marca, nunca 200 com a home (soft 404).
   O kit faz com o `<PaginaNaoEncontrada>` (WEB-75); como usar: `padroes.md`, "Página 404".
 - Cabeçalhos de segurança no `_headers` e `X-Robots-Tag: noindex` em `*.pages.dev`: o kit também gera esse arquivo

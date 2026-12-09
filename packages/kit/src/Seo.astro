@@ -15,11 +15,12 @@ interface Props {
   tituloSocial?: string;    // og:title quando difere do <title> (página migrada que já tinha o cartão próprio)
   descricaoSocial?: string; // og:description quando difere da descrição (idem)
   atualizado?: string | Date; // última mudança do conteúdo (post: updatedDate ?? pubDate); vira o lastmod do sitemap
+  previaAmpla?: boolean;    // indexável com imagem grande e trecho sem limite nos resultados (max-image-preview e max-snippet)
 }
 
 const {
   marca, titulo, descricao, imagem, indexar = true, tipo = 'website', caminho = Astro.url.pathname,
-  tituloSocial = titulo, descricaoSocial = descricao, atualizado,
+  tituloSocial = titulo, descricaoSocial = descricao, atualizado, previaAmpla = false,
 } = Astro.props;
 if (!titulo?.trim() || !descricao?.trim()) throw new Error(`[kit] Seo: título e descrição são obrigatórios (${caminho})`);
 const m = dadosMarca(marca);
@@ -30,7 +31,7 @@ const dataAtualizado = atualizado ? dataDoDia(atualizado) : undefined;
 <title>{titulo}</title>
 <meta name="description" content={descricao} />
 <link rel="canonical" href={canonical} />
-<meta name="robots" content={indexar ? 'index, follow' : 'noindex, nofollow'} />
+<meta name="robots" content={indexar ? (previaAmpla ? 'index, follow, max-image-preview:large, max-snippet:-1' : 'index, follow') : 'noindex, nofollow'} />
 <meta property="og:type" content={tipo} />
 <meta property="og:locale" content="pt_BR" />
 <meta property="og:site_name" content={m.nome} />
