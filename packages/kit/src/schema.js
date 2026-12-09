@@ -51,7 +51,7 @@ export function dataDoDia(valor) {
   return texto || d.toISOString().slice(0, 10);
 }
 
-// Organization/ProfessionalService da marca, filha do Grupo Strat.
+// Organization/ProfessionalService da marca, filha do Grupo Strat (menos a marca com `semGrupo`, ver marcas.js).
 export function schemaMarca(chave) {
   const m = marca(chave);
   const dados = {
@@ -60,14 +60,19 @@ export function schemaMarca(chave) {
     '@id': `${m.url}#organizacao`,
     name: m.nome,
     url: m.url,
-    parentOrganization: grupo,
   };
+  if (!m.semGrupo) dados.parentOrganization = grupo;
+  if (m.descricao) dados.description = m.descricao;
   // logo = o logotipo da marca (arquivo no public/ do app, WEB-77); image = a imagem de compartilhamento.
   if (m.logo) dados.logo = m.logo;
   if (m.imagem) dados.image = m.imagem;
   if (m.telefone) dados.telephone = m.telefone;
   if (m.email) dados.email = m.email;
   if (m.endereco) dados.address = m.endereco;
+  if (m.cnpj) dados.taxID = m.cnpj;
+  if (m.horario) dados.openingHoursSpecification = m.horario;
+  if (m.contato) dados.contactPoint = m.contato;
+  if (m.areaServed) dados.areaServed = m.areaServed;
   if (m.sameAs?.length) dados.sameAs = m.sameAs;
   return dados;
 }

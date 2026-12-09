@@ -12,6 +12,14 @@
 //   stratacademy.com.br); o do Metricaas, que não tem llms.txt, é a promessa da ficha 02-empresas/metricaas/overview.md
 //   do contexto-strat.
 // Rede nova entra aqui com a fonte no PR. Telefone dos contratos não entra (docs/seo-geo.md).
+// - Metricaas (APP-27, 08/12/2026): resumo, descrição, contato, CNPJ e as seções do llms.txt vêm da versão de SEO e
+//   GEO que o Jhonathan fechou para a home nova (dev_ops/LPNova-MetricaaS, 90/100 no Rankeia na Web). O endereço é o
+//   da Rua Aubé, 777 (Jhonathan, 08/12/2026). Campos opcionais que só o Metricaas usa hoje:
+//   `semGrupo` (o JSON-LD sai sem parentOrganization e o llms.txt sem "Outras marcas"; a marca Strat não aparece
+//   para fora desde 30/11/2026), `descricao`, `cnpj`, `areaServed` e `contato` (vão para o Organization),
+//   `llmsLinhas` (linhas logo depois de "Site:") e `llmsSecoes` (Markdown antes de "## Páginas"). `horario`
+//   (openingHoursSpecification do JSON-LD) e `horarioTexto` (linha "Horário:" do llms.txt): seg. a sex., 8h às 18h
+//   (Jhonathan, 08/12/2026).
 
 export const grupo = { '@type': 'Organization', name: 'Grupo Strat' };
 
@@ -67,15 +75,57 @@ export const marcas = {
     sameAs: ['https://www.youtube.com/@stratacademy'],
   },
   metricaas: {
-    tipo: 'Organization',
+    // ProfessionalService, como StratAI e Agência: é o tipo de negócio local que o Google e as IAs leem para o endereço
+    // da Rua Aubé (Rankeia na Web, ponto 9). O produto continua no SoftwareApplication da home.
+    tipo: 'ProfessionalService',
     nome: 'Metricaas',
     resumo:
-      'Descubra de onde vem cada cliente do seu WhatsApp: para quem anuncia e atende no WhatsApp, o Metricaas mostra qual anúncio gerou cada conversa, devolve a conversão real para o Meta e organiza os leads num CRM próprio.',
+      'Plataforma de atribuição de leads de WhatsApp + CRM para gestores de tráfego e agências. O Metricaas mostra qual anúncio, conjunto e criativo do Meta ou do Google Ads trouxe cada conversa no WhatsApp, organiza os leads num CRM com funil e devolve a venda para o Meta (API de Conversões) e para o Google Ads (conversão offline), para as campanhas otimizarem por quem compra, não por quem clica.',
+    descricao: 'Plataforma de atribuição de leads de WhatsApp + CRM para gestores de tráfego e agências.',
     url: 'https://metricaas.com.br/',
     imagem: 'https://metricaas.com.br/og.png',
     // O ícone do site (metricaas.com.br/images/icon.png): o logo.png do topo tem o nome em branco sem fundo.
     logo: 'https://metricaas.com.br/midia/logo/metricaas.png',
+    telefone: '+55 47 9165-8478',
+    endereco: joinville,
+    cnpj: '54.740.945/0001-79',
+    horario: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '08:00',
+        closes: '18:00',
+      },
+    ],
+    horarioTexto: 'seg. a sex., 8h às 18h',
+    areaServed: { '@type': 'Country', name: 'Brasil' },
+    contato: {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      telephone: '+55 47 9165-8478',
+      url: 'https://wa.me/554791658478',
+      availableLanguage: 'pt-BR',
+      areaServed: 'BR',
+    },
+    semGrupo: true,
     sameAs: [],
+    llmsLinhas: ['Painel: https://app.metricaas.com.br/'],
+    llmsSecoes: [
+      '## O que o Metricaas faz',
+      '',
+      '- Atribuição de leads de WhatsApp: guarda campanha, conjunto e criativo no instante do clique (anúncio de clique pro WhatsApp, Google Ads, link na bio ou LP) e cola essa origem na conversa. O que não veio de anúncio nem de link fica como orgânico.',
+      '- CRM com funil: o lead chega com nome, origem e custo; cada venda fica ligada ao anúncio que a trouxe.',
+      '- Venda de volta para o Meta: pela API de Conversões (CAPI), quando o lead avança ou fecha.',
+      '- Venda de volta para o Google Ads: como conversão offline, identificada pelo gclid capturado na página. O Metricaas só lê os relatórios da conta e importa a conversão; não cria, não edita e não pausa campanhas.',
+      '- WhatsApp pela API oficial (WhatsApp Cloud API): sem trocar de número e sem risco de banimento por gambiarra.',
+      '- Multi-cliente para agências: cada empresa no seu espaço, a equipe com acesso por cliente.',
+      '',
+      '## Perguntas frequentes',
+      '',
+      '- O Metricaas já está disponível? Sim, em produção em app.metricaas.com.br.',
+      '- Preciso trocar o número do WhatsApp? Não; conecta o número que já usa.',
+      '- Quanto custa? Assinatura mensal, em real; os planos são passados na conversa pelo WhatsApp.',
+    ].join('\n'),
   },
 };
 
