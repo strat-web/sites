@@ -8,7 +8,13 @@
 // Mesmo contrato das LPs do strat-lps (server.js + umami.js lá): o kit só põe
 // <script defer src="/u/script.js" data-website-id="…"> e o resto é daqui.
 
-const COLETOR = 'https://analytics.strat.tec.br';
+const COLETOR_PADRAO = 'https://analytics.strat.tec.br';
+// Sites que já medem no coletor novo (os ids dos websites são os mesmos). Quem não está aqui segue no padrão.
+const COLETOR_POR_HOST = {
+  'metricaas.com.br': 'https://coletor.blackhawk.dev.br',
+  'www.metricaas.com.br': 'https://coletor.blackhawk.dev.br',
+};
+const coletorDe = (request) => COLETOR_POR_HOST[new URL(request.url).hostname] || COLETOR_PADRAO;
 const LIMITE_CORPO = 64 * 1024;
 
 // Eventos do painel (mesma regra do umami-eventos.js do strat-lps):
@@ -47,8 +53,8 @@ const EVENTOS = `
 })();
 `;
 
-async function script() {
-  const r = await fetch(COLETOR + '/script.js', { cf: { cacheTtl: 3600, cacheEverything: true } });
+async function script(coletor) {
+  const r = await fetch(coletor + '/script.js', { cf: { cacheTtl: 3600, cacheEverything: true } });
   if (!r.ok) {
     return new Response('// Umami fora do ar', {
       status: 502,
@@ -60,7 +66,7 @@ async function script() {
   });
 }
 
-async function enviar(request) {
+async function enviar(request, coletor) {
   const texto = await request.text();
   if (texto.length > LIMITE_CORPO) return new Response(null, { status: 413 });
   let corpo;
@@ -82,7 +88,7 @@ async function enviar(request) {
     if (v) cabecalhos[k] = v;
   }
   try {
-    const r = await fetch(COLETOR + '/api/send', { method: 'POST', headers: cabecalhos, body: JSON.stringify(corpo) });
+    const r = await fetch(coletor + '/api/send', { method: 'POST', headers: cabecalhos, body: JSON.stringify(corpo) });
     return new Response(await r.text(), {
       status: r.status,
       headers: { 'Content-Type': r.headers.get('content-type') || 'application/json', 'Cache-Control': 'no-store' },
@@ -94,10 +100,10 @@ async function enviar(request) {
 
 export async function onRequest({ request, params }) {
   const caminho = (params.caminho || []).join('/');
-  if (caminho === 'script.js' && (request.method === 'GET' || request.method === 'HEAD')) return script();
+  if (caminho === 'script.js' && (request.method === 'GET' || request.method === 'HEAD')) return script(coletorDe(request));
   if (caminho === 'api/send') {
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
-    return enviar(request);
+    return enviar(request, coletorDe(request));
   }
   return new Response('Não encontrado', { status: 404 });
 }

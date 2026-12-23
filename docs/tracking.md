@@ -165,7 +165,7 @@ e antes do aceite. Não manda nada à Meta nem ao Google (isso segue no Rastro e
 |---|---|
 | Website no Umami, um por host | `umami_website_id` de cada URL do catálogo (o mesmo id para todas as URLs do host) |
 | Tag | o `<Tracking>` põe `<script defer src="/u/script.js" data-website-id>` quando o id existe (nada com `sem-tracking`; `por-funil` conserva o Umami do host) |
-| Proxy `/u/` | `functions/u/[[caminho]].js` na raiz do repositório (Pages Function dos quatro projetos): `/u/script.js` é o script do Umami com cache de 1 h + os eventos; `/u/api/send` repassa ao coletor `analytics.strat.tec.br` com o IP do visitante em `payload.ip` |
+| Proxy `/u/` | `functions/u/[[caminho]].js` na raiz do repositório (Pages Function dos quatro projetos): `/u/script.js` é o script do Umami com cache de 1 h + os eventos; `/u/api/send` repassa ao coletor `analytics.strat.tec.br` com o IP do visitante em `payload.ip`; o `metricaas.com.br` vai para `coletor.blackhawk.dev.br` desde 23/12/2026 (`COLETOR_POR_HOST` no arquivo) |
 | Eventos | `cta` (`data-strat-cta`, com o id), `whatsapp` (link `wa.me`), `checkout` (link `pay.hotmart.com`), `form_inicio` e `cadastro` (formulário com `data-strat-leadform`, e-mail ou telefone): a mesma regra do `umami-eventos.js` do `strat-lps` |
 
 As LPs que ainda estão no `strat-lps` já medem com o mesmo website e os mesmos eventos (o `server.js` de lá põe a tag;
